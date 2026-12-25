@@ -1,0 +1,81 @@
+{
+ "config_version": "1.0",
+ "status": "SIMULATED ASSUMPTIONS - not observed in M5",
+ "currency": "USD",
+ "lead_time_options_days": [
+  7,
+  14,
+  21
+ ],
+ "lead_time_assignment": "one constant value per SKU, drawn uniformly with the project seed",
+ "cycle_service_level_by_abc": {
+  "A": 0.98,
+  "B": 0.95,
+  "C": 0.9
+ },
+ "review_period_days": 7,
+ "unit_cost_share_of_price": {
+  "FOODS": 0.75,
+  "HOUSEHOLD": 0.65,
+  "HOBBIES": 0.6
+ },
+ "annual_holding_rate": 0.25,
+ "order_cost_usd_per_line": 1.0,
+ "shortage_cost": "lost unit margin (selling price - assumed unit cost)",
+ "pack_rule": "6 units if average daily demand >= 2, 3 if >= 0.75, else 1; MOQ = one pack",
+ "opening_cover_multiples": [
+  0.5,
+  1.0,
+  1.5,
+  2.5
+ ],
+ "opening_cover_probabilities": [
+  0.2,
+  0.35,
+  0.3,
+  0.15
+ ],
+ "opening_rule": "multiple x (lead time + review period) x average daily demand over the 91 days up to the planning origin; no opening purchase orders",
+ "unmet_demand": "lost sales (no backorders)",
+ "eoq_cap_days": 28,
+ "excess_days_beyond_order_up_to": 28,
+ "policies": {
+  "HistoricalAverage": {
+   "forecast": "91-day average daily sales, updated at each weekly review",
+   "sigma": "standard deviation of daily sales over the 364 days before the simulation starts"
+  },
+  "SeasonalNaive": {
+   "forecast": "seasonal naive (7 days), updated at each weekly review",
+   "sigma": "daily RMSE of its own pre-simulation backtest errors, by SKU"
+  },
+  "Champion": {
+   "forecast": "champion model, inputs updated at each weekly review, ML weights frozen",
+   "sigma": "daily RMSE of its own pre-simulation backtest errors, by SKU"
+  }
+ },
+ "scenarios": {
+  "Base": {},
+  "Demand +20%": {
+   "demand_multiplier": 1.2
+  },
+  "Demand -20%": {
+   "demand_multiplier": 0.8
+  },
+  "Lead time +7 days": {
+   "extra_lead_time_days": 7
+  },
+  "Holding rate 40%": {
+   "annual_holding_rate": 0.4
+  },
+  "Service level 90%": {
+   "service_level_all": 0.9
+  },
+  "Service level 95%": {
+   "service_level_all": 0.95
+  },
+  "Service level 98%": {
+   "service_level_all": 0.98
+  }
+ },
+ "primary_scenario": "Base"
+}

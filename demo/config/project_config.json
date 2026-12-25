@@ -1,0 +1,102 @@
+{
+ "config_version": "1.0",
+ "project": "Synthetic demonstration",
+ "author": "Noel John Thomas",
+ "random_seed": 42,
+ "currency": "USD",
+ "dataset": {
+  "name": "SYNTHETIC data from demo/generate_synthetic_data.py",
+  "files": {}
+ },
+ "scope": {
+  "store_id": "XX_1",
+  "store_rationale": "Fictional store",
+  "n_skus": 50,
+  "per_stratum": 10,
+  "strata": [
+   "Seasonal",
+   "Intermittent",
+   "High volume",
+   "Medium volume",
+   "Low volume"
+  ],
+  "min_listed_days": 1095,
+  "active_window_days": 91,
+  "intermittent_zero_share": 0.6,
+  "volume_window_days": 364,
+  "seasonal_top_share": 0.15,
+  "seasonal_min_mean": 0.5
+ },
+ "split": {
+  "horizon": 28,
+  "d1_date": "2020-01-04",
+  "train_end_d": 1829,
+  "tuning_folds": [
+   [
+    1774,
+    1801
+   ],
+   [
+    1802,
+    1829
+   ]
+  ],
+  "validation_folds": [
+   [
+    1830,
+    1857
+   ],
+   [
+    1858,
+    1885
+   ],
+   [
+    1886,
+    1913
+   ],
+   [
+    1914,
+    1941
+   ]
+  ],
+  "test": [
+   1942,
+   1969
+  ]
+ },
+ "classification": {
+  "value_window_days": 364,
+  "abc_cum_share": [
+   0.8,
+   0.95
+  ],
+  "xyz_weeks": 52,
+  "xyz_cv": [
+   0.5,
+   1.0
+  ],
+  "sbc_adi": 1.32,
+  "sbc_cv2": 0.49
+ },
+ "models": {
+  "seasonal_period": 7,
+  "moving_average_days": 28,
+  "stat_history_days": 546,
+  "sba_alpha": 0.1,
+  "ml_origin_step": 7,
+  "ml_train_origins": 104,
+  "ensemble": [
+   "ETS_HoltWinters",
+   "XGBoost"
+  ],
+  "interval_levels": [
+   0.8,
+   0.95
+  ]
+ },
+ "selection_rule": {
+  "primary": "lowest pooled validation WAPE over the 4 folds",
+  "tie_break": "any model within 0.25 WAPE points of the best is a contender; choose the contender with the smallest absolute aggregate bias, then the lowest runtime",
+  "tie_tolerance_pts": 0.25
+ }
+}

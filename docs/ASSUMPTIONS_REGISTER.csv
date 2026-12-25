@@ -1,0 +1,20 @@
+variable,table,status,unit,definition
+Units sold,fact_sales,Observed,units/day,M5 sales files; proxy for demand
+Selling price,fact_sales,Observed,USD/unit,M5 weekly store price
+"Calendar, events, SNAP",dim_date,Observed,-,M5 calendar
+Sales value,fact_sales,Derived,USD,units x selling price
+"ABC, XYZ, demand pattern",dim_product,Derived,class,training period only
+Forecast demand,test forecasts,Derived,units/day,champion model
+Forecast error sigma,policies,Derived,units/day,"daily RMSE of validation errors, by SKU"
+Average daily demand (91 days),assumptions,Derived,units/day,observed sales up to the planning origin
+Supplier lead time,assumptions,Simulated,calendar days,"7, 14 or 21, constant per SKU, seeded random"
+Unit procurement cost,assumptions,Simulated,USD/unit,"75% FOODS, 65% HOUSEHOLD, 60% HOBBIES of selling price"
+Ordering cost,assumptions,Simulated,USD/order line,1.00
+Annual holding rate,assumptions,Simulated,per year,25% of unit cost
+Target cycle service level,assumptions,Simulated,probability,"A 98%, B 95%, C 90%"
+Review period,assumptions,Simulated,days,7
+Pack size and MOQ,assumptions,Simulated,units,"6, 3 or 1 by demand rate"
+Opening on-hand stock,assumptions,Simulated,units,"0.5, 1, 1.5 or 2.5 x protection-period demand, seeded random"
+Opening purchase orders,assumptions,Simulated,units,none
+Shortage cost,simulation,Simulated,USD/unit,lost margin: selling price - assumed cost
+"Stock, orders, fill rate and costs",simulation,Simulated,various,simulator output driven by observed daily sales

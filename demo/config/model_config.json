@@ -1,0 +1,28 @@
+{
+ "HistGradientBoosting": {
+  "params": {
+   "loss": "poisson",
+   "max_iter": 300,
+   "learning_rate": 0.05,
+   "max_leaf_nodes": 31,
+   "min_samples_leaf": 200,
+   "l2_regularization": 1.0
+  },
+  "chosen_config": 0,
+  "tuned_on": "carried over from the M5 study; not tuned on synthetic data"
+ },
+ "XGBoost": {
+  "params": {
+   "objective": "reg:tweedie",
+   "tweedie_variance_power": 1.1,
+   "n_estimators": 500,
+   "learning_rate": 0.05,
+   "max_depth": 4,
+   "min_child_weight": 50,
+   "subsample": 0.8,
+   "colsample_bytree": 0.7
+  },
+  "chosen_config": 1,
+  "tuned_on": "carried over from the M5 study; not tuned on synthetic data"
+ }
+}

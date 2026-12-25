@@ -1,0 +1,142 @@
+{
+ "frozen_utc": "2026-12-25T17:55:15+00:00",
+ "champion": "XGBoost",
+ "test_models": [
+  "XGBoost",
+  "ETS_HoltWinters",
+  "MovingAverage28",
+  "SeasonalNaive",
+  "Naive"
+ ],
+ "metric_definitions": "src/evaluation.py",
+ "training_procedure": "src/models.py, src/features.py",
+ "policies_and_scenarios": "config/inventory_config.json",
+ "held_out_file_opened": false,
+ "files": {
+  "config/inventory_config.json": {
+   "sha256": "ff11489bb018bed6fd0df212e79359afdf8a51eb8299f8f85c7f788ff121000b",
+   "published": true
+  },
+  "config/model_config.json": {
+   "sha256": "1db32b2fb008e6e8f1929de779f037965fc21dd5e1e7c3d705feed1578253f54",
+   "published": true
+  },
+  "config/project_config.json": {
+   "sha256": "1bcff912b8a857d7665abef3e038610ec8b585872a98aed8b41f314e053f7afc",
+   "published": true
+  },
+  "data/processed/dim_date.parquet": {
+   "sha256": "bf231680da54dac72cc83bb3607410e2be2f0019ac552d4f7ee709f0a39e50a2",
+   "published": false
+  },
+  "data/processed/dim_product.parquet": {
+   "sha256": "588340d7b0a0ab9bf8b67d15453f0c7ef0737be239d3aec638d0cee4a1daa53b",
+   "published": false
+  },
+  "data/processed/fact_sales_dev.parquet": {
+   "sha256": "acc6a4461a7c763a4471f2a1dc57651357e7a2082676a6f14fc8ae4a993465a7",
+   "published": false
+  },
+  "data/raw/ReadMe.txt": {
+   "sha256": "894b9cd8624b5dd6eaab7b5083151bef7f33b9d3ae9baf76434d63751e19bc96",
+   "published": false
+  },
+  "data/raw/calendar.csv": {
+   "sha256": "568d0fe5f41790142379698732908e4e57432c1c6396f3f59fb880a9c2b54231",
+   "published": false
+  },
+  "data/raw/sales_test_evaluation.csv": {
+   "sha256": "73773250dd7f7464f7a1bf3a54874dc7fc8cbb49885cd0bf1efe09bf48fd930d",
+   "published": false
+  },
+  "data/raw/sales_train_evaluation.csv": {
+   "sha256": "c21a519596680feb86f27a9e62f6c8b583f8be60c2c195f080ae8ca2990af2b7",
+   "published": false
+  },
+  "data/raw/sell_prices.csv": {
+   "sha256": "5c7cf045b1abbdc8d5007809c40b3682c5216075937f93e2cef01caddc4a30d9",
+   "published": false
+  },
+  "data/reference/selected_skus.csv": {
+   "sha256": "d9fda6638ebd631981ae63bdd908a28499c78be7e776fb517ff5fc6e5d29c826",
+   "published": false
+  },
+  "models/champion_interval_quantiles.parquet": {
+   "sha256": "44886730f62d5b7795b98dd73f561d24f3413319b104466ceb1dde09fbdd3af0",
+   "published": false
+  },
+  "models/champion_profile.json": {
+   "sha256": "ba4cd151df30adebf2ed258548f4b51e022749f2d8a85b201624cdcf660de7dd",
+   "published": false
+  },
+  "models/champion_xgboost_origin1941.json": {
+   "sha256": "e0703ea1d3fcd6668b788980ed8cfcaea41db06c71f91998c9388362366157c5",
+   "published": false
+  },
+  "outputs/forecasts/test_forecasts_frozen.parquet": {
+   "sha256": "a90aee8a54072081817a354f67ea6b27e26ae834dfc980e5382726463660c1ef",
+   "published": false
+  },
+  "outputs/forecasts/validation_predictions.parquet": {
+   "sha256": "950d3e5652db520b4848c33de6ee213a80ef872b9696e37474a6c8b07cfb1839",
+   "published": false
+  },
+  "outputs/inventory/inventory_assumptions_by_sku.csv": {
+   "sha256": "1161aaaa60b3a7beb3f6ef8acf0dc002a19b76c5269722e8d46d27e99d9085a8",
+   "published": false
+  },
+  "scripts/download_data.py": {
+   "sha256": "75378f9eef35fb398fa557aa43a5665d0cc9bac00eb0c221d25f320fd792da87",
+   "published": true
+  },
+  "src/classification.py": {
+   "sha256": "c4b687460648df82380b25638e2f3461855a48c8d818f0e952b97dbdbc2199de",
+   "published": true
+  },
+  "src/common.py": {
+   "sha256": "81a71026d1afc0dab4f0dc61c476f43f3ab4a03fc81b3a954699f6832d57bee1",
+   "published": true
+  },
+  "src/data_pipeline.py": {
+   "sha256": "84a8c0dcff8f3483b09f7b65ae65debd9345c4667dda0f3443f9d9fe92260f96",
+   "published": true
+  },
+  "src/evaluation.py": {
+   "sha256": "3fa5ee2473b4cc0234a0e1936f99548b4d42a962561f10fea5d11cb7342a0846",
+   "published": true
+  },
+  "src/features.py": {
+   "sha256": "da36bb7c141eef9c2c8c49ff0ee39c5a22387c1bb550aecfc902f23bfea5b290",
+   "published": true
+  },
+  "src/inventory.py": {
+   "sha256": "d8e80192fd6d843ac22cdc9352a062b6065b7a5d00f2f8f5bc3504b813bec3bd",
+   "published": true
+  },
+  "src/models.py": {
+   "sha256": "ae2f156d6f69bbcab619dec0dcf988fa49e6901515b6195c346a7bf9e22669cb",
+   "published": true
+  },
+  "src/policies.py": {
+   "sha256": "a50025ceeb118dee6e8d5442e2e97974ee669ad07124745d99726be5136a41bd",
+   "published": true
+  },
+  "src/sql_validation.py": {
+   "sha256": "08535f61becd885fd70237653503f0256d7420993ffac4979cc4a2317c11179c",
+   "published": true
+  },
+  "src/state.py": {
+   "sha256": "455599be590e54222ba17b65d50cbdc04d672aa1b9c4120b66d4dfe3c4e90f89",
+   "published": true
+  },
+  "src/viz.py": {
+   "sha256": "5df7d18b6ba0d859c4e757b5f7cd16532910fa87a79550fe312cfe6ddeb364c9",
+   "published": true
+  },
+  "tests/test_project.py": {
+   "sha256": "514aa0444c4b86152fd5ac91760166d159264e3b0dc00bdb88a0f6aabbffd3ba",
+   "published": true
+  }
+ },
+ "note": "Hashes only. Files marked withheld contain or derive from restricted M5 data."
+}

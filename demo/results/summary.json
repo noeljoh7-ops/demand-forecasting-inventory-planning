@@ -1,0 +1,77 @@
+{
+ "data": "SYNTHETIC DEMONSTRATION DATA",
+ "skus": 50,
+ "sku_days": 90981,
+ "first_date": "2020-01-04",
+ "last_date": "2025-05-25",
+ "champion": "Ensemble_ETS_XGB",
+ "contenders": [
+  "HistGradientBoosting",
+  "Ensemble_ETS_XGB",
+  "XGBoost"
+ ],
+ "held_out_wape_pct": {
+  "Ensemble_ETS_XGB": 52.47,
+  "ETS_HoltWinters": 53.46,
+  "MovingAverage28": 54.74,
+  "SeasonalNaive": 70.32,
+  "Naive": 75.07
+ },
+ "champion_bias_pct": -2.73,
+ "wape_points_better_than_28_day_average": {
+  "difference": 2.27,
+  "ci95": [
+   0.82,
+   4.15
+  ]
+ },
+ "interval_coverage_pct": {
+  "covered_80": 76.0,
+  "covered_95": 91.7
+ },
+ "demand_patterns": {
+  "Intermittent": 22,
+  "Smooth": 20,
+  "Erratic": 8
+ },
+ "orders_recommended": 35,
+ "units_recommended": 2329,
+ "recommended_value_usd_simulated": 8159.17,
+ "base_scenario_simulated": {
+  "HistoricalAverage": {
+   "unit_fill_rate_pct": 97.52,
+   "cycle_service_level_pct": 89.81,
+   "lost_units": 113.0,
+   "avg_inventory_capital_usd": 11693.84,
+   "total_relevant_cost_usd": 485.38
+  },
+  "SeasonalNaive": {
+   "unit_fill_rate_pct": 97.63,
+   "cycle_service_level_pct": 91.23,
+   "lost_units": 108.0,
+   "avg_inventory_capital_usd": 12843.97,
+   "total_relevant_cost_usd": 513.72
+  },
+  "Champion": {
+   "unit_fill_rate_pct": 97.26,
+   "cycle_service_level_pct": 89.62,
+   "lost_units": 125.0,
+   "avg_inventory_capital_usd": 11516.82,
+   "total_relevant_cost_usd": 488.53
+  }
+ },
+ "cost_difference_champion_minus_usd": {
+  "HistoricalAverage": {
+   "difference": 3.15,
+   "ci95_low": -11.01,
+   "ci95_high": 20.37
+  },
+  "SeasonalNaive": {
+   "difference": -25.19,
+   "ci95_low": -44.57,
+   "ci95_high": -3.04
+  }
+ },
+ "sql_checks_passed": 30,
+ "simulation_violations": 0
+}

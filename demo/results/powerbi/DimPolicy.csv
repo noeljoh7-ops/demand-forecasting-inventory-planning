@@ -1,0 +1,4 @@
+policy_id,policy_name,forecast_basis,sigma_basis
+1,HistoricalAverage,"91-day average daily sales, updated at each weekly review",standard deviation of daily sales over the 364 days before the simulation starts
+2,SeasonalNaive,"seasonal naive (7 days), updated at each weekly review","daily RMSE of its own pre-simulation backtest errors, by SKU"
+3,Champion,"champion model, inputs updated at each weekly review, ML weights frozen","daily RMSE of its own pre-simulation backtest errors, by SKU"

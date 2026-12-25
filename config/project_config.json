@@ -1,0 +1,112 @@
+{
+ "config_version": "1.0",
+ "project": "Demand Forecasting & Inventory Planning",
+ "author": "Noel John Thomas",
+ "random_seed": 42,
+ "currency": "USD",
+ "dataset": {
+  "name": "M5 Forecasting (Walmart unit sales)",
+  "source_repo": "https://github.com/Mcompetitions/M5-methods",
+  "drive_folder": "https://drive.google.com/drive/folders/1D6EWdVSaOtrP1LEFh1REjI3vej6iUS_4",
+  "terms_url": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules",
+  "files": {
+   "calendar.csv": "1eeU8Me44yzgWsDD0dYrX4xVOixil_H4u",
+   "sell_prices.csv": "1YKo2D7rpg9y5L-qaidUjyJaKvTIR0rMI",
+   "sales_train_evaluation.csv": "1-khP8tp1gRTfaQQV_PlKd6R_3Mw5KiBw",
+   "sales_test_evaluation.csv": "1Bj7Xj15yn4j6-BM_mpSmOVTV0c2ihEdo",
+   "ReadMe.txt": "1Go3OcBeVUonEU9yUkvfVqGCtHzGcSJvz"
+  },
+  "sealed_file": "sales_test_evaluation.csv"
+ },
+ "scope": {
+  "store_id": "CA_1",
+  "store_rationale": "First store in the official file order; fixed a priori, not chosen from results.",
+  "n_skus": 200,
+  "per_stratum": 40,
+  "strata": [
+   "Seasonal",
+   "Intermittent",
+   "High volume",
+   "Medium volume",
+   "Low volume"
+  ],
+  "min_listed_days": 1095,
+  "active_window_days": 91,
+  "intermittent_zero_share": 0.6,
+  "volume_window_days": 364,
+  "seasonal_top_share": 0.15,
+  "seasonal_min_mean": 0.5
+ },
+ "split": {
+  "horizon": 28,
+  "d1_date": "2011-01-29",
+  "train_end_d": 1829,
+  "tuning_folds": [
+   [
+    1774,
+    1801
+   ],
+   [
+    1802,
+    1829
+   ]
+  ],
+  "validation_folds": [
+   [
+    1830,
+    1857
+   ],
+   [
+    1858,
+    1885
+   ],
+   [
+    1886,
+    1913
+   ],
+   [
+    1914,
+    1941
+   ]
+  ],
+  "test": [
+   1942,
+   1969
+  ]
+ },
+ "classification": {
+  "value_window_days": 364,
+  "abc_cum_share": [
+   0.8,
+   0.95
+  ],
+  "xyz_weeks": 52,
+  "xyz_cv": [
+   0.5,
+   1.0
+  ],
+  "sbc_adi": 1.32,
+  "sbc_cv2": 0.49
+ },
+ "models": {
+  "seasonal_period": 7,
+  "moving_average_days": 28,
+  "stat_history_days": 546,
+  "sba_alpha": 0.1,
+  "ml_origin_step": 7,
+  "ml_train_origins": 104,
+  "ensemble": [
+   "ETS_HoltWinters",
+   "XGBoost"
+  ],
+  "interval_levels": [
+   0.8,
+   0.95
+  ]
+ },
+ "selection_rule": {
+  "primary": "lowest pooled validation WAPE over the 4 folds",
+  "tie_break": "any model within 0.25 WAPE points of the best is a contender; choose the contender with the smallest absolute aggregate bias, then the lowest runtime",
+  "tie_tolerance_pts": 0.25
+ }
+}

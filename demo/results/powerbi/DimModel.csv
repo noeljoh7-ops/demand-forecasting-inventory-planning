@@ -1,0 +1,10 @@
+model_id,model_name,model_family,is_champion
+1,Naive,Baseline,False
+2,SeasonalNaive,Baseline,False
+3,MovingAverage28,Baseline,False
+4,SES,Statistical,False
+5,ETS_HoltWinters,Statistical,False
+6,CrostonSBA,Statistical,False
+7,HistGradientBoosting,Machine learning,False
+8,XGBoost,Machine learning,False
+9,Ensemble_ETS_XGB,Combination,True

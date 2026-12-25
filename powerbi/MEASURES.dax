@@ -1,0 +1,72 @@
+DEFINE
+// ===== Observed sales (M5) =====
+MEASURE FactHistoricalSales[Actual Units Sold] = SUM(FactHistoricalSales[units_sold])
+MEASURE FactHistoricalSales[Sales Value] = SUM(FactHistoricalSales[sales_value_usd])
+MEASURE FactHistoricalSales[Products Covered] = DISTINCTCOUNT(FactHistoricalSales[sku_id])
+MEASURE FactHistoricalSales[SKU-Day Records] = COUNTROWS(FactHistoricalSales)
+MEASURE FactHistoricalSales[Zero-Sales Days %] = DIVIDE(CALCULATE(COUNTROWS(FactHistoricalSales), FactHistoricalSales[units_sold] = 0), COUNTROWS(FactHistoricalSales))
+MEASURE FactHistoricalSales[Average Daily Units] = DIVIDE(SUM(FactHistoricalSales[units_sold]), DISTINCTCOUNT(FactHistoricalSales[date_key]))
+MEASURE FactHistoricalSales[Training-Year Sales Value] = CALCULATE([Sales Value], DimDate[m5_day_number] >= 1466, DimDate[m5_day_number] <= 1829)
+MEASURE FactHistoricalSales[Sales Value Share] = DIVIDE([Training-Year Sales Value], CALCULATE([Training-Year Sales Value], ALLSELECTED(DimProduct)))
+// ===== Product portfolio =====
+MEASURE DimProduct[Product Count] = COUNTROWS(DimProduct)
+MEASURE DimProduct[Product Share] = DIVIDE([Product Count], CALCULATE([Product Count], ALLSELECTED(DimProduct)))
+MEASURE DimProduct[Average Weekly CV] = AVERAGE(DimProduct[weekly_cv])
+// ===== Forecasting: error = forecast - actual =====
+MEASURE FactForecast[Forecasted Units] = SUM(FactForecast[forecast_units])
+MEASURE FactForecast[Actual Units (Forecast Window)] = VAR m = MIN(FactForecast[model_id]) RETURN CALCULATE(SUM(FactForecast[actual_units]), FactForecast[model_id] = m)
+MEASURE FactForecast[Forecast Error Units] = SUM(FactForecast[forecast_error_units])
+MEASURE FactForecast[Absolute Error Units] = SUM(FactForecast[absolute_error_units])
+MEASURE FactForecast[WAPE] = DIVIDE(SUM(FactForecast[absolute_error_units]), SUM(FactForecast[actual_units]))
+MEASURE FactForecast[MAE] = AVERAGE(FactForecast[absolute_error_units])
+MEASURE FactForecast[RMSE] = SQRT(AVERAGEX(FactForecast, FactForecast[forecast_error_units] * FactForecast[forecast_error_units]))
+MEASURE FactForecast[Forecast Bias] = DIVIDE(SUM(FactForecast[forecast_error_units]), SUM(FactForecast[actual_units]))
+MEASURE FactForecast[Interval Coverage 80] = VAR t = FILTER(FactForecast, NOT ISBLANK(FactForecast[upper_80_units])) RETURN DIVIDE(COUNTROWS(FILTER(t, FactForecast[actual_units] >= FactForecast[lower_80_units] - 1E-9 && FactForecast[actual_units] <= FactForecast[upper_80_units] + 1E-9)), COUNTROWS(t))
+MEASURE FactForecast[Interval Coverage 95] = VAR t = FILTER(FactForecast, NOT ISBLANK(FactForecast[upper_95_units])) RETURN DIVIDE(COUNTROWS(FILTER(t, FactForecast[actual_units] >= FactForecast[lower_95_units] - 1E-9 && FactForecast[actual_units] <= FactForecast[upper_95_units] + 1E-9)), COUNTROWS(t))
+MEASURE FactForecast[Lower 80 (one SKU)] = IF(HASONEVALUE(DimProduct[sku_id]), SUM(FactForecast[lower_80_units]))
+MEASURE FactForecast[Upper 80 (one SKU)] = IF(HASONEVALUE(DimProduct[sku_id]), SUM(FactForecast[upper_80_units]))
+MEASURE FactForecast[Validation WAPE] = CALCULATE([WAPE], FactForecast[evaluation_set] = "Validation")
+MEASURE FactForecast[Held-out WAPE] = CALCULATE([WAPE], FactForecast[evaluation_set] = "Held-out test")
+MEASURE FactForecast[Held-out Bias] = CALCULATE([Forecast Bias], FactForecast[evaluation_set] = "Held-out test")
+MEASURE FactForecast[Champion Held-out WAPE] = CALCULATE([Held-out WAPE], DimModel[is_champion] = TRUE())
+MEASURE FactForecast[Champion Held-out Bias] = CALCULATE([Held-out Bias], DimModel[is_champion] = TRUE())
+MEASURE FactForecast[Champion Forecast Units] = CALCULATE([Forecasted Units], DimModel[is_champion] = TRUE(), FactForecast[evaluation_set] = "Held-out test")
+MEASURE FactForecast[Held-out Actual Units] = CALCULATE([Actual Units (Forecast Window)], FactForecast[evaluation_set] = "Held-out test")
+MEASURE FactForecast[Units by Forecast Origin] = CALCULATE([Forecasted Units], USERELATIONSHIP(FactForecast[forecast_origin_date_key], DimDate[date_key]))
+// Selected model; the champion when no single model is selected
+MEASURE FactForecast[Model Forecast Units] = IF(HASONEVALUE(DimModel[model_id]), [Forecasted Units], CALCULATE([Forecasted Units], DimModel[is_champion] = TRUE()))
+MEASURE FactForecast[Model WAPE] = IF(HASONEVALUE(DimModel[model_id]), [WAPE], CALCULATE([WAPE], DimModel[is_champion] = TRUE()))
+MEASURE FactForecast[Model Bias] = IF(HASONEVALUE(DimModel[model_id]), [Forecast Bias], CALCULATE([Forecast Bias], DimModel[is_champion] = TRUE()))
+// ===== Simulation (SIMULATED, USD) =====
+// One policy at a time; the lowest scenario in context is used, which is Base (id 1) when none is selected
+MEASURE FactScenarioPerformance[Unit Fill Rate] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(DIVIDE(SUM(FactScenarioPerformance[sim_sales_units]), SUM(FactScenarioPerformance[sim_demand_units])), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Cycle Service Level] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(DIVIDE(SUM(FactScenarioPerformance[sim_cycles_without_stockout]), SUM(FactScenarioPerformance[sim_replenishment_cycles])), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Lost Units] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_lost_units]), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Stockout SKU-Days] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_stockout_days]), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Average Inventory Capital] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_avg_inventory_value_usd]), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Simulated Ordering Cost] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_ordering_cost_usd]), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Simulated Holding Cost] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_holding_cost_usd]), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Simulated Shortage Cost] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_shortage_cost_usd]), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Total Relevant Cost] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_total_relevant_cost_usd]), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Terminal Stock and Open Orders] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_ending_inventory_value_usd]) + SUM(FactScenarioPerformance[sim_on_order_value_usd]), DimScenario[scenario_id] = s))
+MEASURE FactScenarioPerformance[Cost vs 91-Day Average] = VAR b = CALCULATE([Total Relevant Cost], REMOVEFILTERS(DimPolicy), DimPolicy[policy_name] = "HistoricalAverage") RETURN DIVIDE([Total Relevant Cost] - b, b)
+MEASURE FactScenarioPerformance[Champion Fill Rate] = CALCULATE([Unit Fill Rate], DimPolicy[policy_name] = "Champion", DimScenario[is_primary] = TRUE())
+MEASURE FactScenarioPerformance[Champion Inventory Capital] = CALCULATE([Average Inventory Capital], DimPolicy[policy_name] = "Champion", DimScenario[is_primary] = TRUE())
+MEASURE FactScenarioPerformance[Champion Total Cost] = CALCULATE([Total Relevant Cost], DimPolicy[policy_name] = "Champion", DimScenario[is_primary] = TRUE())
+MEASURE FactInventorySimulation[Daily Closing Stock] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(AVERAGEX(VALUES(FactInventorySimulation[date_key]), CALCULATE(SUM(FactInventorySimulation[sim_closing_units]))), DimScenario[scenario_id] = s))
+MEASURE FactInventorySimulation[Daily Lost Units] = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactInventorySimulation[sim_lost_units]), DimScenario[scenario_id] = s))
+// ===== Recommendations on simulated stock, snapshot 2016-05-22 =====
+MEASURE FactInventoryRecommendation[Reorder Quantity] = SUM(FactInventoryRecommendation[recommended_order_qty])
+MEASURE FactInventoryRecommendation[Replenishment Expenditure] = SUM(FactInventoryRecommendation[recommended_order_value_usd])
+MEASURE FactInventoryRecommendation[Products to Replenish] = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[recommended_order_qty] > 0)) + 0
+MEASURE FactInventoryRecommendation[Stockout Risk Count] = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[risk_status] = "Below reorder point")) + 0
+MEASURE FactInventoryRecommendation[At-Risk Count] = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[risk_status] = "At risk")) + 0
+MEASURE FactInventoryRecommendation[Healthy Count] = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[risk_status] = "Healthy")) + 0
+MEASURE FactInventoryRecommendation[Overstock Risk Count] = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[risk_status] = "Excess")) + 0
+MEASURE FactInventoryRecommendation[Inventory Position Units] = SUM(FactInventoryRecommendation[inventory_position])
+MEASURE FactInventoryRecommendation[Lead-Time Demand] = SUM(FactInventoryRecommendation[lead_time_demand])
+MEASURE FactInventoryRecommendation[Safety Stock] = SUM(FactInventoryRecommendation[safety_stock_lead_time])
+MEASURE FactInventoryRecommendation[Reorder Point Units] = SUM(FactInventoryRecommendation[reorder_point])
+MEASURE FactInventoryRecommendation[Products by Snapshot Date] = CALCULATE(COUNTROWS(FactInventoryRecommendation), USERELATIONSHIP(FactInventoryRecommendation[forecast_origin_date_key], DimDate[date_key]))
+MEASURE FactInventoryRecommendation[Units by Receipt Date] = CALCULATE([Reorder Quantity], USERELATIONSHIP(FactInventoryRecommendation[projected_receipt_date_key], DimDate[date_key]))
+EVALUATE ROW("Actual Units Sold", [Actual Units Sold])

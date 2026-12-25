@@ -1,0 +1,17 @@
+# M5 data and anything derived from it row by row
+data/
+models/
+outputs/
+*.pq
+*.pbix
+PRIVATE_*
+# demo working folder (demo/results is published)
+demo/workspace/
+# local
+career_materials.md
+.env
+*.log
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store

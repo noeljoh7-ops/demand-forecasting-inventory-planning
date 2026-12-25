@@ -1,0 +1,160 @@
+table_name,column_name,data_type,business_definition,key,unit,observed_or_simulated,relationship,table_grain
+DimDate,date_key,int64,Date as YYYYMMDD,PK,-,Derived,,one row per calendar date
+DimDate,date,datetime64[ns],Date,,-,Derived,,one row per calendar date
+DimDate,m5_day_number,int64,M5 day number,,-,Derived,,one row per calendar date
+DimDate,year,int32,Year,,-,Derived,,one row per calendar date
+DimDate,quarter,int32,Quarter,,-,Derived,,one row per calendar date
+DimDate,month,int32,Month,,-,Derived,,one row per calendar date
+DimDate,month_name,text,Month name,,-,Derived,,one row per calendar date
+DimDate,iso_week,int64,Iso week,,-,Derived,,one row per calendar date
+DimDate,iso_year,int64,Iso year,,-,Derived,,one row per calendar date
+DimDate,day_of_week,int32,Day of week,,-,Derived,,one row per calendar date
+DimDate,day_name,text,Day name,,-,Derived,,one row per calendar date
+DimDate,is_weekend,bool,Is weekend,,-,Derived,,one row per calendar date
+DimDate,walmart_week,int64,Walmart week,,-,Derived,,one row per calendar date
+DimDate,event_name_1,text,Event name 1,,-,Observed,,one row per calendar date
+DimDate,event_type_1,text,Event type 1,,-,Observed,,one row per calendar date
+DimDate,event_name_2,text,Event name 2,,-,Observed,,one row per calendar date
+DimDate,event_type_2,text,Event type 2,,-,Observed,,one row per calendar date
+DimDate,is_event,bool,Is event,,-,Derived,,one row per calendar date
+DimDate,snap_ca,bool,SNAP benefit day in California,,-,Observed,,one row per calendar date
+DimDate,data_split,text,"train, validation_1 to 4 or test",,-,Derived,,one row per calendar date
+DimProduct,sku_id,text,Item and store identifier,PK,-,Derived,,one row per SKU (item x store)
+DimProduct,item_id,text,Item id,,-,Observed,,one row per SKU (item x store)
+DimProduct,cat_id,text,Cat id,,-,Observed,,one row per SKU (item x store)
+DimProduct,dept_id,text,Dept id,,-,Observed,,one row per SKU (item x store)
+DimProduct,location_id,text,Store identifier,FK,-,Derived,"DimProduct (many) to DimLocation (one), single direction",one row per SKU (item x store)
+DimProduct,product_description,text,Product description,,-,Derived,,one row per SKU (item x store)
+DimProduct,first_listed_date,datetime64[ns],First listed date,,-,Derived,,one row per SKU (item x store)
+DimProduct,listed_days,int64,Listed days,,days,Derived,,one row per SKU (item x store)
+DimProduct,sampling_stratum,text,Sampling stratum,,-,Derived,,one row per SKU (item x store)
+DimProduct,mean_daily_units,float64,Mean daily units,,units,Derived,,one row per SKU (item x store)
+DimProduct,zero_share,float64,Zero share,,-,Derived,,one row per SKU (item x store)
+DimProduct,seasonal_strength,float64,Seasonal strength,,-,Derived,,one row per SKU (item x store)
+DimProduct,abc_class,text,Abc class,,-,Derived,,one row per SKU (item x store)
+DimProduct,xyz_class,text,Xyz class,,-,Derived,,one row per SKU (item x store)
+DimProduct,abc_xyz,text,Abc xyz,,-,Derived,,one row per SKU (item x store)
+DimProduct,demand_pattern,text,Demand pattern,,-,Derived,,one row per SKU (item x store)
+DimProduct,weekly_cv,float64,"Coefficient of variation of weekly units, 52 training weeks",,-,Derived,,one row per SKU (item x store)
+DimProduct,adi,float64,Average days between sales,,-,Derived,,one row per SKU (item x store)
+DimProduct,cv2_nonzero,float64,Squared CV of non-zero daily sales,,-,Derived,,one row per SKU (item x store)
+DimProduct,avg_price_usd,float64,Avg price,,USD,Derived,,one row per SKU (item x store)
+DimLocation,location_id,text,Store identifier,PK,-,Derived,,one row per store
+DimLocation,store_name,text,Store name,,-,Derived,,one row per store
+DimLocation,state_code,text,State code,,-,Derived,,one row per store
+DimLocation,country,text,Country,,-,Derived,,one row per store
+DimModel,model_id,int64,Forecasting model identifier,PK,-,Derived,,one row per forecasting model
+DimModel,model_name,text,Model name,,-,Derived,,one row per forecasting model
+DimModel,model_family,text,Model family,,-,Derived,,one row per forecasting model
+DimModel,is_champion,bool,Is champion,,-,Derived,,one row per forecasting model
+DimScenario,scenario_id,int64,Scenario identifier,PK,-,Simulated,,one row per simulation scenario
+DimScenario,scenario_name,text,Scenario name,,-,Simulated,,one row per simulation scenario
+DimScenario,demand_multiplier,float64,Demand multiplier,,-,Simulated,,one row per simulation scenario
+DimScenario,extra_lead_time_days,int64,Extra lead time days,,days,Simulated,,one row per simulation scenario
+DimScenario,annual_holding_rate,float64,Annual holding rate,,per year,Simulated,,one row per simulation scenario
+DimScenario,service_level_rule,text,Service level rule,,-,Simulated,,one row per simulation scenario
+DimScenario,is_primary,bool,Is primary,,-,Simulated,,one row per simulation scenario
+DimPolicy,policy_id,int64,Policy identifier,PK,-,Derived,,one row per replenishment policy
+DimPolicy,policy_name,text,Policy name,,-,Derived,,one row per replenishment policy
+DimPolicy,forecast_basis,text,Forecast basis,,-,Derived,,one row per replenishment policy
+DimPolicy,sigma_basis,text,Sigma basis,,-,Derived,,one row per replenishment policy
+FactHistoricalSales,date_key,int64,Date as YYYYMMDD,PK/FK,-,Observed,"FactHistoricalSales (many) to DimDate (one), single direction",one row per SKU and date (from launch to 2016-06-19)
+FactHistoricalSales,sku_id,text,Item and store identifier,PK/FK,-,Observed,"FactHistoricalSales (many) to DimProduct (one), single direction",one row per SKU and date (from launch to 2016-06-19)
+FactHistoricalSales,location_id,text,Store identifier,FK,-,Observed,"FactHistoricalSales (many) to DimLocation (one), single direction",one row per SKU and date (from launch to 2016-06-19)
+FactHistoricalSales,units_sold,int64,Units sold on the day; proxy for demand,,units,Observed,,one row per SKU and date (from launch to 2016-06-19)
+FactHistoricalSales,selling_price_usd,float64,Weekly store selling price,,USD,Observed,,one row per SKU and date (from launch to 2016-06-19)
+FactHistoricalSales,sales_value_usd,float64,Units sold x selling price,,USD,Derived,,one row per SKU and date (from launch to 2016-06-19)
+FactHistoricalSales,is_zero_sale,bool,Is zero sale,,-,Observed,,one row per SKU and date (from launch to 2016-06-19)
+FactForecast,model_id,int64,Forecasting model identifier,PK/FK,-,Derived,"FactForecast (many) to DimModel (one), single direction","one row per model, forecast origin, target date and SKU"
+FactForecast,forecast_origin_date_key,int64,Last date whose sales the forecast could use,PK/FK,-,Derived,"FactForecast (many) to DimDate (inactive in FactForecast) (one), single direction","one row per model, forecast origin, target date and SKU"
+FactForecast,target_date_key,int64,Date being forecast,PK/FK,-,Derived,"FactForecast (many) to DimDate (one), single direction","one row per model, forecast origin, target date and SKU"
+FactForecast,sku_id,text,Item and store identifier,PK/FK,-,Derived,"FactForecast (many) to DimProduct (one), single direction","one row per model, forecast origin, target date and SKU"
+FactForecast,evaluation_set,text,Validation or Held-out test,,-,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,validation_fold,int64,Fold 1 to 4; 0 = held-out test,,-,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,horizon_days,int64,"Days ahead, 1 to 28",,days,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,forecast_units,float64,Forecast demand,,units,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,actual_units,int64,"Observed units for the target; repeats for each model, so filter to one model before summing",,units,Observed,,"one row per model, forecast origin, target date and SKU"
+FactForecast,forecast_error_units,float64,Forecast - actual; positive = over-forecast,,units,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,absolute_error_units,float64,Absolute forecast error; WAPE numerator,,units,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,lower_80_units,float64,Lower 80 units,,units,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,upper_80_units,float64,Upper 80 units,,units,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,lower_95_units,float64,Lower 95 units,,units,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecast,upper_95_units,float64,Upper 95 units,,units,Derived,,"one row per model, forecast origin, target date and SKU"
+FactForecastEvaluation,evaluation_set,text,Validation or Held-out test,PK,-,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,model_id,int64,Forecasting model identifier,PK/FK,-,Derived,"FactForecastEvaluation (many) to DimModel (one), single direction","one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,segment_type,text,Segment type,PK,-,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,segment,text,Segment,PK,-,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,n_forecasts,int64,N forecasts,,-,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,actual_units,float64,"Observed units for the target; repeats for each model, so filter to one model before summing",,units,Observed,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,forecast_units,float64,Forecast demand,,units,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,mae_units,float64,Mae units,,units,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,rmse_units,float64,Rmse units,,units,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,wape_pct,float64,100 x sum of absolute error / sum of actual; do not average,,%,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,mase,float64,Mean of SKU-level MASE; do not average,,-,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,mean_bias_units,float64,Mean bias units,,units,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactForecastEvaluation,aggregate_bias_pct,float64,Aggregate bias,,%,Derived,,"one row per evaluation set, model, segment type and segment (pre-aggregated; never sum its ratios)"
+FactInventoryRecommendation,forecast_origin_date_key,int64,Last date whose sales the forecast could use,PK/FK,-,Derived,"FactInventoryRecommendation (many) to DimDate (inactive in FactForecast) (one), single direction",one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sku_id,text,Item and store identifier,PK/FK,-,Derived,"FactInventoryRecommendation (many) to DimProduct (one), single direction",one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_lead_time_days,int64,Simulated lead time days,,days,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,review_period_days,int64,Review period days,,days,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_unit_cost_usd,float64,Simulated unit cost,,USD,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_order_cost_usd,float64,Simulated order cost,,USD,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_annual_holding_rate,float64,Simulated annual holding rate,,per year,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,target_service_level,float64,Target service level,,-,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_pack_size,int64,Simulated pack size,,units,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_moq_units,int64,Simulated moq units,,units,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_opening_on_hand,int64,Simulated opening on hand,,units,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_opening_on_order,int64,Simulated opening on order,,units,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,sim_backorders,int64,Simulated backorders,,units,Simulated,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,inventory_position,int64,On hand + on order - backorders (simulated stock),,units,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,forecast_daily,float64,Mean champion forecast per day over 28 days,,units/day,Derived,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,lead_time_demand,float64,Forecast demand over the lead time,,units,Derived,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,forecast_error_sigma,float64,Daily RMSE of validation forecast errors,,units/day,Derived,,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,safety_stock_lead_time,float64,z x sigma x sqrt(lead time),,units,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,reorder_point,float64,Lead-time demand + safety stock,,units,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,safety_stock_protection,float64,z x sigma x sqrt(lead time + review),,units,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,review_adjusted_reorder_point,float64,"Order trigger: demand over lead time + review, plus safety stock",,units,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,eoq,float64,Economic order quantity benchmark (uncapped),,units,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,order_up_to,float64,Order trigger + EOQ capped at 28 days of demand,,units,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,recommended_order_qty,int64,Recommended order; not an actual purchase order,,units,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,recommended_order_value_usd,float64,Recommended quantity x assumed unit cost,,USD,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,days_of_cover,float64,Days of cover,,days,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,risk_status,text,"Below reorder point, At risk, Healthy or Excess",,-,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,priority,text,Priority,,-,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,record_type,text,Record type,,-,"Simulated input, derived output",,one row per SKU at forecast origin 2016-05-22
+FactInventoryRecommendation,projected_receipt_date_key,int64,Projected receipt date key,FK,-,"Simulated input, derived output","FactInventoryRecommendation (many) to DimDate (inactive) (one), single direction",one row per SKU at forecast origin 2016-05-22
+FactInventorySimulation,scenario_id,int64,Scenario identifier,PK/FK,-,Derived,"FactInventorySimulation (many) to DimScenario (one), single direction","one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,policy_id,int64,Policy identifier,PK/FK,-,Derived,"FactInventorySimulation (many) to DimPolicy (one), single direction","one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,date_key,int64,Date as YYYYMMDD,PK/FK,-,Derived,"FactInventorySimulation (many) to DimDate (one), single direction","one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sku_id,text,Item and store identifier,PK/FK,-,Derived,"FactInventorySimulation (many) to DimProduct (one), single direction","one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_opening_units,int64,Simulated opening units,,units,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_received_units,int64,Simulated received units,,units,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_demand_units,int64,Simulated demand units,,units,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_sales_units,int64,Simulated sales units,,units,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_lost_units,int64,Simulated lost units,,units,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_closing_units,int64,Simulated closing units,,units,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_ordered_units,int64,Simulated ordered units,,units,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_on_order_units,int64,Simulated on order units,,units,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactInventorySimulation,sim_stockout_flag,int64,Simulated stockout flag,,-,Simulated,,"one row per scenario, policy, SKU and simulated date"
+FactScenarioPerformance,scenario_id,int64,Scenario identifier,PK/FK,-,Derived,"FactScenarioPerformance (many) to DimScenario (one), single direction","one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,policy_id,int64,Policy identifier,PK/FK,-,Derived,"FactScenarioPerformance (many) to DimPolicy (one), single direction","one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sku_id,text,Item and store identifier,PK/FK,-,Derived,"FactScenarioPerformance (many) to DimProduct (one), single direction","one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_demand_units,int64,Simulated demand units,,units,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_sales_units,int64,Simulated sales units,,units,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_lost_units,int64,Simulated lost units,,units,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_avg_on_hand_units,float64,Simulated avg on hand units,,units,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_ending_on_hand_units,int64,Simulated ending on hand units,,units,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_ending_on_order_units,int64,Simulated ending on order units,,units,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_stockout_days,int64,Simulated stockout days,,days,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_replenishment_cycles,int64,Simulated replenishment cycles,,-,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_cycles_without_stockout,int64,Simulated cycles without stockout,,-,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_order_lines,int64,Simulated order lines,,-,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_units_ordered,int64,Simulated units ordered,,units,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_ordering_cost_usd,float64,Simulated ordering cost,,USD,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_holding_cost_usd,float64,Average stock x unit cost x annual rate x days / 365,,USD,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_shortage_cost_usd,float64,Lost units x assumed unit margin,,USD,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_total_relevant_cost_usd,float64,Ordering + holding + shortage cost,,USD,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_avg_inventory_value_usd,float64,Simulated avg inventory value,,USD,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_cogs_usd,float64,Units served x assumed unit cost,,USD,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_ending_inventory_value_usd,float64,Simulated ending inventory value,,USD,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"
+FactScenarioPerformance,sim_on_order_value_usd,float64,Simulated on order value,,USD,Simulated,,"one row per scenario, policy and SKU over the 28-day window (additive components)"

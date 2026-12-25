@@ -1,0 +1,487 @@
+createOrReplace
+
+	ref table DimDate
+
+		column 'Month Start' = DATE(DimDate[year], DimDate[month], 1)
+			dataType: dateTime
+			summarizeBy: none
+			formatString: mmm yyyy
+
+		column month_name
+			dataType: string
+			sortByColumn: month
+			summarizeBy: none
+			sourceColumn: month_name
+
+		column day_name
+			dataType: string
+			sortByColumn: day_of_week
+			summarizeBy: none
+			sourceColumn: day_name
+
+	ref table DimModel
+
+		column 'Model' = SWITCH(DimModel[model_name], "SeasonalNaive", "Seasonal naive", "MovingAverage28", "28-day average", "SES", "Simple exp. smoothing", "ETS_HoltWinters", "Holt-Winters", "CrostonSBA", "Croston-SBA", "HistGradientBoosting", "Hist. gradient boosting", "Ensemble_ETS_XGB", "Holt-Winters + XGBoost", DimModel[model_name])
+			dataType: string
+			summarizeBy: none
+
+	ref table DimPolicy
+
+		column 'Policy' = SWITCH(DimPolicy[policy_name], "Champion", "XGBoost forecast", "HistoricalAverage", "91-day average", "SeasonalNaive", "Seasonal naive", DimPolicy[policy_name])
+			dataType: string
+			summarizeBy: none
+
+	ref table DimProduct
+
+		measure 'Product Count' = COUNTROWS(DimProduct)
+			formatString: #,0
+			displayFolder: Portfolio
+
+		measure 'Product Share' = DIVIDE([Product Count], CALCULATE([Product Count], ALLSELECTED(DimProduct)))
+			formatString: 0.0%
+			displayFolder: Portfolio
+
+		measure 'Average Weekly CV' = AVERAGE(DimProduct[weekly_cv])
+			formatString: 0.000
+			displayFolder: Portfolio
+
+	ref table FactForecast
+
+		column model_id
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: model_id
+
+		column forecast_origin_date_key
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: forecast_origin_date_key
+
+		column target_date_key
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: target_date_key
+
+		column sku_id
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: sku_id
+
+		measure 'Forecasted Units' = SUM(FactForecast[forecast_units])
+			formatString: #,0
+			displayFolder: Forecasting
+
+		measure 'Actual Units (Forecast Window)' = VAR m = MIN(FactForecast[model_id]) RETURN CALCULATE(SUM(FactForecast[actual_units]), FactForecast[model_id] = m)
+			formatString: #,0
+			displayFolder: Forecasting
+
+		measure 'Forecast Error Units' = SUM(FactForecast[forecast_error_units])
+			formatString: #,0
+			displayFolder: Forecasting
+
+		measure 'Absolute Error Units' = SUM(FactForecast[absolute_error_units])
+			formatString: #,0
+			displayFolder: Forecasting
+
+		measure 'WAPE' = DIVIDE(SUM(FactForecast[absolute_error_units]), SUM(FactForecast[actual_units]))
+			formatString: 0.00%
+			displayFolder: Forecasting
+
+		measure 'MAE' = AVERAGE(FactForecast[absolute_error_units])
+			formatString: 0.000
+			displayFolder: Forecasting
+
+		measure 'RMSE' = SQRT(AVERAGEX(FactForecast, FactForecast[forecast_error_units] * FactForecast[forecast_error_units]))
+			formatString: 0.000
+			displayFolder: Forecasting
+
+		measure 'Forecast Bias' = DIVIDE(SUM(FactForecast[forecast_error_units]), SUM(FactForecast[actual_units]))
+			formatString: 0.00%
+			displayFolder: Forecasting
+
+		measure 'Interval Coverage 80' = VAR t = FILTER(FactForecast, NOT ISBLANK(FactForecast[upper_80_units])) RETURN DIVIDE(COUNTROWS(FILTER(t, FactForecast[actual_units] >= FactForecast[lower_80_units] - 1E-9 && FactForecast[actual_units] <= FactForecast[upper_80_units] + 1E-9)), COUNTROWS(t))
+			formatString: 0.0%
+			displayFolder: Forecasting
+
+		measure 'Interval Coverage 95' = VAR t = FILTER(FactForecast, NOT ISBLANK(FactForecast[upper_95_units])) RETURN DIVIDE(COUNTROWS(FILTER(t, FactForecast[actual_units] >= FactForecast[lower_95_units] - 1E-9 && FactForecast[actual_units] <= FactForecast[upper_95_units] + 1E-9)), COUNTROWS(t))
+			formatString: 0.0%
+			displayFolder: Forecasting
+
+		measure 'Lower 80 (one SKU)' = IF(HASONEVALUE(DimProduct[sku_id]), SUM(FactForecast[lower_80_units]))
+			formatString: #,0.0
+			displayFolder: Forecasting
+
+		measure 'Upper 80 (one SKU)' = IF(HASONEVALUE(DimProduct[sku_id]), SUM(FactForecast[upper_80_units]))
+			formatString: #,0.0
+			displayFolder: Forecasting
+
+		measure 'Validation WAPE' = CALCULATE([WAPE], FactForecast[evaluation_set] = "Validation")
+			formatString: 0.00%
+			displayFolder: Forecasting
+
+		measure 'Held-out WAPE' = CALCULATE([WAPE], FactForecast[evaluation_set] = "Held-out test")
+			formatString: 0.00%
+			displayFolder: Forecasting
+
+		measure 'Held-out Bias' = CALCULATE([Forecast Bias], FactForecast[evaluation_set] = "Held-out test")
+			formatString: 0.00%
+			displayFolder: Forecasting
+
+		measure 'Champion Held-out WAPE' = CALCULATE([Held-out WAPE], DimModel[is_champion] = TRUE())
+			formatString: 0.00%
+			displayFolder: Forecasting
+
+		measure 'Champion Held-out Bias' = CALCULATE([Held-out Bias], DimModel[is_champion] = TRUE())
+			formatString: 0.00%
+			displayFolder: Forecasting
+
+		measure 'Champion Forecast Units' = CALCULATE([Forecasted Units], DimModel[is_champion] = TRUE(), FactForecast[evaluation_set] = "Held-out test")
+			formatString: #,0
+			displayFolder: Forecasting
+
+		measure 'Held-out Actual Units' = CALCULATE([Actual Units (Forecast Window)], FactForecast[evaluation_set] = "Held-out test")
+			formatString: #,0
+			displayFolder: Forecasting
+
+		measure 'Units by Forecast Origin' = CALCULATE([Forecasted Units], USERELATIONSHIP(FactForecast[forecast_origin_date_key], DimDate[date_key]))
+			formatString: #,0
+			displayFolder: Forecasting
+
+		measure 'Model Forecast Units' = IF(HASONEVALUE(DimModel[model_id]), [Forecasted Units], CALCULATE([Forecasted Units], DimModel[is_champion] = TRUE()))
+			formatString: #,0
+			displayFolder: Forecasting
+
+		measure 'Model WAPE' = IF(HASONEVALUE(DimModel[model_id]), [WAPE], CALCULATE([WAPE], DimModel[is_champion] = TRUE()))
+			formatString: 0.0%
+			displayFolder: Forecasting
+
+		measure 'Model Bias' = IF(HASONEVALUE(DimModel[model_id]), [Forecast Bias], CALCULATE([Forecast Bias], DimModel[is_champion] = TRUE()))
+			formatString: 0.0%
+			displayFolder: Forecasting
+
+	ref table FactForecastEvaluation
+
+		column model_id
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: model_id
+
+	ref table FactHistoricalSales
+
+		column date_key
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: date_key
+
+		column sku_id
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: sku_id
+
+		column location_id
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: location_id
+
+		measure 'Actual Units Sold' = SUM(FactHistoricalSales[units_sold])
+			formatString: #,0
+			displayFolder: Observed sales
+
+		measure 'Sales Value' = SUM(FactHistoricalSales[sales_value_usd])
+			formatString: \$#,0
+			displayFolder: Observed sales
+
+		measure 'Products Covered' = DISTINCTCOUNT(FactHistoricalSales[sku_id])
+			formatString: #,0
+			displayFolder: Observed sales
+
+		measure 'SKU-Day Records' = COUNTROWS(FactHistoricalSales)
+			formatString: #,0
+			displayFolder: Observed sales
+
+		measure 'Zero-Sales Days %' = DIVIDE(CALCULATE(COUNTROWS(FactHistoricalSales), FactHistoricalSales[units_sold] = 0), COUNTROWS(FactHistoricalSales))
+			formatString: 0.0%
+			displayFolder: Observed sales
+
+		measure 'Average Daily Units' = DIVIDE(SUM(FactHistoricalSales[units_sold]), DISTINCTCOUNT(FactHistoricalSales[date_key]))
+			formatString: #,0
+			displayFolder: Observed sales
+
+		measure 'Training-Year Sales Value' = CALCULATE([Sales Value], DimDate[m5_day_number] >= 1466, DimDate[m5_day_number] <= 1829)
+			formatString: \$#,0
+			displayFolder: Observed sales
+
+		measure 'Sales Value Share' = DIVIDE([Training-Year Sales Value], CALCULATE([Training-Year Sales Value], ALLSELECTED(DimProduct)))
+			formatString: 0.0%
+			displayFolder: Observed sales
+
+	ref table FactInventoryRecommendation
+
+		column forecast_origin_date_key
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: forecast_origin_date_key
+
+		column sku_id
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: sku_id
+
+		column projected_receipt_date_key
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: projected_receipt_date_key
+
+		measure 'Reorder Quantity' = SUM(FactInventoryRecommendation[recommended_order_qty])
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Replenishment Expenditure' = SUM(FactInventoryRecommendation[recommended_order_value_usd])
+			formatString: \$#,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Products to Replenish' = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[recommended_order_qty] > 0)) + 0
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Stockout Risk Count' = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[risk_status] = "Below reorder point")) + 0
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'At-Risk Count' = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[risk_status] = "At risk")) + 0
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Healthy Count' = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[risk_status] = "Healthy")) + 0
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Overstock Risk Count' = COUNTROWS(FILTER(FactInventoryRecommendation, FactInventoryRecommendation[risk_status] = "Excess")) + 0
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Inventory Position Units' = SUM(FactInventoryRecommendation[inventory_position])
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Lead-Time Demand' = SUM(FactInventoryRecommendation[lead_time_demand])
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Safety Stock' = SUM(FactInventoryRecommendation[safety_stock_lead_time])
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Reorder Point Units' = SUM(FactInventoryRecommendation[reorder_point])
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Products by Snapshot Date' = CALCULATE(COUNTROWS(FactInventoryRecommendation), USERELATIONSHIP(FactInventoryRecommendation[forecast_origin_date_key], DimDate[date_key]))
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+		measure 'Units by Receipt Date' = CALCULATE([Reorder Quantity], USERELATIONSHIP(FactInventoryRecommendation[projected_receipt_date_key], DimDate[date_key]))
+			formatString: #,0
+			displayFolder: Replenishment (simulated stock)
+
+	ref table FactInventorySimulation
+
+		column scenario_id
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: scenario_id
+
+		column policy_id
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: policy_id
+
+		column date_key
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: date_key
+
+		column sku_id
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: sku_id
+
+		measure 'Daily Closing Stock' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(AVERAGEX(VALUES(FactInventorySimulation[date_key]), CALCULATE(SUM(FactInventorySimulation[sim_closing_units]))), DimScenario[scenario_id] = s))
+			formatString: #,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Daily Lost Units' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactInventorySimulation[sim_lost_units]), DimScenario[scenario_id] = s))
+			formatString: #,0
+			displayFolder: Simulation (simulated USD)
+
+	ref table FactScenarioPerformance
+
+		column scenario_id
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: scenario_id
+
+		column policy_id
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: policy_id
+
+		column sku_id
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: sku_id
+
+		measure 'Unit Fill Rate' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(DIVIDE(SUM(FactScenarioPerformance[sim_sales_units]), SUM(FactScenarioPerformance[sim_demand_units])), DimScenario[scenario_id] = s))
+			formatString: 0.00%
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Cycle Service Level' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(DIVIDE(SUM(FactScenarioPerformance[sim_cycles_without_stockout]), SUM(FactScenarioPerformance[sim_replenishment_cycles])), DimScenario[scenario_id] = s))
+			formatString: 0.0%
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Lost Units' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_lost_units]), DimScenario[scenario_id] = s))
+			formatString: #,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Stockout SKU-Days' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_stockout_days]), DimScenario[scenario_id] = s))
+			formatString: #,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Average Inventory Capital' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_avg_inventory_value_usd]), DimScenario[scenario_id] = s))
+			formatString: \$#,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Simulated Ordering Cost' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_ordering_cost_usd]), DimScenario[scenario_id] = s))
+			formatString: \$#,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Simulated Holding Cost' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_holding_cost_usd]), DimScenario[scenario_id] = s))
+			formatString: \$#,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Simulated Shortage Cost' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_shortage_cost_usd]), DimScenario[scenario_id] = s))
+			formatString: \$#,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Total Relevant Cost' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_total_relevant_cost_usd]), DimScenario[scenario_id] = s))
+			formatString: \$#,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Terminal Stock and Open Orders' = VAR s = MIN(DimScenario[scenario_id]) RETURN IF(HASONEVALUE(DimPolicy[policy_id]), CALCULATE(SUM(FactScenarioPerformance[sim_ending_inventory_value_usd]) + SUM(FactScenarioPerformance[sim_on_order_value_usd]), DimScenario[scenario_id] = s))
+			formatString: \$#,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Cost vs 91-Day Average' = VAR b = CALCULATE([Total Relevant Cost], REMOVEFILTERS(DimPolicy), DimPolicy[policy_name] = "HistoricalAverage") RETURN DIVIDE([Total Relevant Cost] - b, b)
+			formatString: 0.0%
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Champion Fill Rate' = CALCULATE([Unit Fill Rate], DimPolicy[policy_name] = "Champion", DimScenario[is_primary] = TRUE())
+			formatString: 0.00%
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Champion Inventory Capital' = CALCULATE([Average Inventory Capital], DimPolicy[policy_name] = "Champion", DimScenario[is_primary] = TRUE())
+			formatString: \$#,0
+			displayFolder: Simulation (simulated USD)
+
+		measure 'Champion Total Cost' = CALCULATE([Total Relevant Cost], DimPolicy[policy_name] = "Champion", DimScenario[is_primary] = TRUE())
+			formatString: \$#,0
+			displayFolder: Simulation (simulated USD)
+
+	relationship r_DimProduct_location_id
+		fromColumn: DimProduct.location_id
+		toColumn: DimLocation.location_id
+
+	relationship r_FactHistoricalSales_date_key
+		fromColumn: FactHistoricalSales.date_key
+		toColumn: DimDate.date_key
+
+	relationship r_FactHistoricalSales_sku_id
+		fromColumn: FactHistoricalSales.sku_id
+		toColumn: DimProduct.sku_id
+
+	relationship r_FactHistoricalSales_location_id_inactive
+		isActive: false
+		fromColumn: FactHistoricalSales.location_id
+		toColumn: DimLocation.location_id
+
+	relationship r_FactForecast_target_date_key
+		fromColumn: FactForecast.target_date_key
+		toColumn: DimDate.date_key
+
+	relationship r_FactForecast_forecast_origin_date_key_inactive
+		isActive: false
+		fromColumn: FactForecast.forecast_origin_date_key
+		toColumn: DimDate.date_key
+
+	relationship r_FactForecast_sku_id
+		fromColumn: FactForecast.sku_id
+		toColumn: DimProduct.sku_id
+
+	relationship r_FactForecast_model_id
+		fromColumn: FactForecast.model_id
+		toColumn: DimModel.model_id
+
+	relationship r_FactForecastEvaluation_model_id
+		fromColumn: FactForecastEvaluation.model_id
+		toColumn: DimModel.model_id
+
+	relationship r_FactInventoryRecommendation_sku_id
+		fromColumn: FactInventoryRecommendation.sku_id
+		toColumn: DimProduct.sku_id
+
+	relationship r_FactInventoryRecommendation_forecast_origin_date_key_inactive
+		isActive: false
+		fromColumn: FactInventoryRecommendation.forecast_origin_date_key
+		toColumn: DimDate.date_key
+
+	relationship r_FactInventoryRecommendation_projected_receipt_date_key_inactive
+		isActive: false
+		fromColumn: FactInventoryRecommendation.projected_receipt_date_key
+		toColumn: DimDate.date_key
+
+	relationship r_FactInventorySimulation_date_key
+		fromColumn: FactInventorySimulation.date_key
+		toColumn: DimDate.date_key
+
+	relationship r_FactInventorySimulation_sku_id
+		fromColumn: FactInventorySimulation.sku_id
+		toColumn: DimProduct.sku_id
+
+	relationship r_FactInventorySimulation_scenario_id
+		fromColumn: FactInventorySimulation.scenario_id
+		toColumn: DimScenario.scenario_id
+
+	relationship r_FactInventorySimulation_policy_id
+		fromColumn: FactInventorySimulation.policy_id
+		toColumn: DimPolicy.policy_id
+
+	relationship r_FactScenarioPerformance_sku_id
+		fromColumn: FactScenarioPerformance.sku_id
+		toColumn: DimProduct.sku_id
+
+	relationship r_FactScenarioPerformance_scenario_id
+		fromColumn: FactScenarioPerformance.scenario_id
+		toColumn: DimScenario.scenario_id
+
+	relationship r_FactScenarioPerformance_policy_id
+		fromColumn: FactScenarioPerformance.policy_id
+		toColumn: DimPolicy.policy_id
+

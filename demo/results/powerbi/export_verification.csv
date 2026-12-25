@@ -1,0 +1,32 @@
+check,table_rows,violations
+DimDate: unique key,1997,0
+DimProduct: unique key,50,0
+DimLocation: unique key,1,0
+DimModel: unique key,9,0
+DimScenario: unique key,8,0
+DimPolicy: unique key,3,0
+FactHistoricalSales: unique key,90981,0
+FactForecast: unique key,57400,0
+FactForecastEvaluation: unique key,645,0
+FactInventoryRecommendation: unique key,50,0
+FactInventorySimulation: unique key,33600,0
+FactScenarioPerformance: unique key,1200,0
+DimProduct.location_id found in DimLocation,50,0
+FactHistoricalSales.date_key found in DimDate,90981,0
+FactHistoricalSales.sku_id found in DimProduct,90981,0
+FactHistoricalSales.location_id found in DimLocation,90981,0
+FactForecast.model_id found in DimModel,57400,0
+FactForecast.forecast_origin_date_key found in DimDate,57400,0
+FactForecast.target_date_key found in DimDate,57400,0
+FactForecast.sku_id found in DimProduct,57400,0
+FactForecastEvaluation.model_id found in DimModel,645,0
+FactInventoryRecommendation.forecast_origin_date_key found in DimDate,50,0
+FactInventoryRecommendation.sku_id found in DimProduct,50,0
+FactInventoryRecommendation.projected_receipt_date_key found in DimDate,50,0
+FactInventorySimulation.scenario_id found in DimScenario,33600,0
+FactInventorySimulation.policy_id found in DimPolicy,33600,0
+FactInventorySimulation.date_key found in DimDate,33600,0
+FactInventorySimulation.sku_id found in DimProduct,33600,0
+FactScenarioPerformance.scenario_id found in DimScenario,1200,0
+FactScenarioPerformance.policy_id found in DimPolicy,1200,0
+FactScenarioPerformance.sku_id found in DimProduct,1200,0
