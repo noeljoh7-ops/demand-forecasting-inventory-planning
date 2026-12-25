@@ -9,7 +9,7 @@ pip install -r requirements.txt
 python -m pytest tests        # tests that need M5 data are skipped with a reason
 python demo/run_demo.py       # about 90 seconds on 16 cores; longer on a laptop
 ```
-Results go to `demo/results`. Gradient-boosting results can differ in the last decimals across platforms.
+Results go to `demo/results`. A rerun on a second Linux machine with Python 3.13 and 2 cores gave exactly the same summary. Python 3.13 prints joblib clean-up warnings ("unknown resource type"); they do not affect the results. macOS and Windows were not tested.
 
 ## The M5 study
 1. Read and accept the [M5 rules](https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules). The data may not be redistributed.

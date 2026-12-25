@@ -51,7 +51,7 @@ Python 3.12, pandas, NumPy, DuckDB (SQL), statsmodels, scikit-learn, XGBoost, Sc
 ## 6. System architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Sales, prices, calendar] --> B[Data model and SKU sampling]
     B --> C{DuckDB checks}
     C --> D[ABC-XYZ classes]
